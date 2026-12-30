@@ -53,6 +53,8 @@ class MainActivity : Activity(), LocationListener, TextToSpeech.OnInitListener {
         val muted = 0xFF9AA3A8.toInt()
         val red = 0xFFE84B50.toInt()
 
+        fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
@@ -66,7 +68,6 @@ class MainActivity : Activity(), LocationListener, TextToSpeech.OnInitListener {
             setPadding(dp(16), dp(12), dp(16), dp(28))
         }
 
-        fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
         fun panel(color: Int, stroke: Int = color, radius: Int = 16) =
             android.graphics.drawable.GradientDrawable().apply {
                 setColor(color)
