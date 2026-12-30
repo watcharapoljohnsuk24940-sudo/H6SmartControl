@@ -72,9 +72,9 @@ class MainActivity : Activity(), LocationListener, TextToSpeech.OnInitListener {
         addButton(content, "ตั้งค่า Bluetooth") { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
         addButton(content, "เริ่มติดตาม GPS") { startGps() }
         addButton(content, "เปิดนำทาง Google Maps") { openNavigation() }
-        addButton(content, "เล่น / หยุดเพลง") { sendMediaKey(AudioManager.KEYCODE_MEDIA_PLAY_PAUSE) }
-        addButton(content, "เพลงถัดไป") { sendMediaKey(AudioManager.KEYCODE_MEDIA_NEXT) }
-        addButton(content, "เพลงก่อนหน้า") { sendMediaKey(AudioManager.KEYCODE_MEDIA_PREVIOUS) }
+        addButton(content, "เล่น / หยุดเพลง") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }
+        addButton(content, "เพลงถัดไป") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT) }
+        addButton(content, "เพลงก่อนหน้า") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
         addButton(content, "สั่งงานด้วยเสียง") { startVoiceInput() }
         addButton(content, "ทดสอบเสียงพูด") { speak("ระบบ H6 Smart Control พร้อมใช้งาน") }
         val note = makeText(
