@@ -53,6 +53,19 @@ class MainActivity : Activity(), LocationListener, TextToSpeech.OnInitListener {
         val muted = 0xFF9AA3A8.toInt()
         val red = 0xFFE84B50.toInt()
 
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(bg)
+        }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(28))
+        }
+
         fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
         fun panel(color: Int, stroke: Int = color, radius: Int = 16) =
             android.graphics.drawable.GradientDrawable().apply {
@@ -101,19 +114,6 @@ class MainActivity : Activity(), LocationListener, TextToSpeech.OnInitListener {
             row.addView(a, LinearLayout.LayoutParams(0, dp(68), 1f).apply { rightMargin = dp(5) })
             row.addView(b, LinearLayout.LayoutParams(0, dp(68), 1f).apply { leftMargin = dp(5) })
             content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
-        }
-
-        val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(bg)
-        }
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            clipToPadding = false
-        }
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(28))
         }
 
         // Turquoise product header inspired by the supplied Smart Helmet reference.
