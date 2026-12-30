@@ -100,7 +100,7 @@ class MainActivity : Activity(), LocationListener, TextToSpeech.OnInitListener {
 
         val speedCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(18, 20, 18, 20)
+            setPadding(18, 14, 18, 14)
             background = cardBackground(0xFF17263A.toInt(), gold)
         }
         speedCard.addView(TextView(this).apply {
@@ -108,7 +108,7 @@ class MainActivity : Activity(), LocationListener, TextToSpeech.OnInitListener {
             letterSpacing = 0.16f; gravity = Gravity.CENTER
         })
         speed = TextView(this).apply {
-            text = "--"; textSize = 58f; setTextColor(white)
+            text = "0.0"; textSize = 54f; setTextColor(white)
             gravity = Gravity.CENTER; setTypeface(null, android.graphics.Typeface.BOLD)
         }
         speedCard.addView(speed)
@@ -133,7 +133,7 @@ class MainActivity : Activity(), LocationListener, TextToSpeech.OnInitListener {
         }
         fun addPair(a: TextView, b: TextView) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            row.addView(a, LinearLayout.LayoutParams(0, 66, 1f).apply { rightMargin = 6 })
+            row.addView(a, LinearLayout.LayoutParams(0, 76, 1f).apply { rightMargin = 6 })
             row.addView(b, LinearLayout.LayoutParams(0, 66, 1f).apply { leftMargin = 6 })
             content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10 })
         }
@@ -237,7 +237,7 @@ class MainActivity : Activity(), LocationListener, TextToSpeech.OnInitListener {
 
     override fun onLocationChanged(location: Location) {
         lastLocation = location
-        speed.text = "ความเร็ว GPS: ${"%.1f".format(Locale.US, location.speed * 3.6f)} km/h"
+        speed.text = "%.1f".format(Locale.US, location.speed * 3.6f)
     }
 
     private fun openNavigation() {
