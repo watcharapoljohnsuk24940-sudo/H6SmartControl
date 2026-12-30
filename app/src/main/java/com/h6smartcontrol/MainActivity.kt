@@ -45,132 +45,287 @@ class MainActivity : Activity(), LocationListener, TextToSpeech.OnInitListener {
     }
 
     private fun buildUi() {
-        val navy = 0xFF080D18.toInt()
-        val panel = 0xFF131D2D.toInt()
-        val gold = 0xFFD6B36A.toInt()
-        val white = 0xFFF4F1E8.toInt()
-        val muted = 0xFF91A0B5.toInt()
+        val bg = 0xFF111315.toInt()
+        val card = 0xFF202326.toInt()
+        val cyan = 0xFF08C3D2.toInt()
+        val cyanLight = 0xFF45DDE7.toInt()
+        val white = 0xFFF5F7F7.toInt()
+        val muted = 0xFF9AA3A8.toInt()
+        val red = 0xFFE84B50.toInt()
 
-        fun cardBackground(color: Int, stroke: Int = 0xFF26364C.toInt()) =
+        fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+        fun panel(color: Int, stroke: Int = color, radius: Int = 16) =
             android.graphics.drawable.GradientDrawable().apply {
-                setColor(color); cornerRadius = 22f; setStroke(1, stroke)
+                setColor(color)
+                cornerRadius = dp(radius).toFloat()
+                setStroke(dp(1), stroke)
             }
-
-        val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(20, 26, 20, 24)
-            setBackgroundColor(navy)
+        fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
+            TextView(this).apply {
+                text = value
+                textSize = size
+                setTextColor(color)
+                includeFontPadding = false
+                if (bold) setTypeface(null, android.graphics.Typeface.BOLD)
+            }
+        fun section(value: String) = label(value, 16f, white, true).apply {
+            setPadding(dp(2), dp(18), 0, dp(10))
+            letterSpacing = 0.04f
         }
-        val scroll = ScrollView(this).apply { isFillViewport = true }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(0, 4, 0, 20)
+        fun stat(title: String, value: String, unit: String): LinearLayout {
+            return LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(13), dp(12), dp(10), dp(12))
+                background = panel(card, 0xFF30383D.toInt(), 13)
+                addView(label(title, 11f, muted, true))
+                addView(label(value, 22f, cyanLight, true).apply {
+                    setPadding(0, dp(7), 0, dp(1))
+                })
+                addView(label(unit, 10f, muted))
+            }
         }
-        header.addView(TextView(this).apply {
-            text = "H6"; textSize = 15f; setTextColor(gold); gravity = Gravity.CENTER
-            letterSpacing = 0.35f
-        })
-        header.addView(TextView(this).apply {
-            text = "SMART CONTROL"; textSize = 29f; setTextColor(white)
-            gravity = Gravity.CENTER; setTypeface(null, android.graphics.Typeface.BOLD)
-            letterSpacing = 0.08f
-        })
-        header.addView(TextView(this).apply {
-            text = "GEARELEC  •  SMART HELMET SYSTEM"; textSize = 10f
-            setTextColor(muted); gravity = Gravity.CENTER; letterSpacing = 0.16f
-            setPadding(0, 5, 0, 0)
-        })
-        content.addView(header)
-
-        val statusCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(18, 15, 18, 15)
-            background = cardBackground(panel)
-        }
-        statusCard.addView(TextView(this).apply {
-            text = "DEVICE CONNECTION"; textSize = 10f; setTextColor(gold)
-            letterSpacing = 0.12f; setTypeface(null, android.graphics.Typeface.BOLD)
-        })
-        status = TextView(this).apply {
-            text = "Bluetooth: กำลังตรวจสอบ…"; textSize = 15f
-            setTextColor(white); setPadding(0, 8, 0, 0)
-        }
-        statusCard.addView(status)
-        content.addView(statusCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
-
-        val speedCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(18, 14, 18, 14)
-            background = cardBackground(0xFF17263A.toInt(), gold)
-        }
-        speedCard.addView(TextView(this).apply {
-            text = "LIVE GPS SPEED"; textSize = 11f; setTextColor(gold)
-            letterSpacing = 0.16f; gravity = Gravity.CENTER
-        })
-        speed = TextView(this).apply {
-            text = "0.0"; textSize = 54f; setTextColor(white)
-            gravity = Gravity.CENTER; setTypeface(null, android.graphics.Typeface.BOLD)
-        }
-        speedCard.addView(speed)
-        speedCard.addView(TextView(this).apply {
-            text = "KM / H"; textSize = 11f; setTextColor(muted)
-            gravity = Gravity.CENTER; letterSpacing = 0.2f
-        })
-        content.addView(speedCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 20 })
-
-        content.addView(TextView(this).apply {
-            text = "RIDE CONTROL"; textSize = 12f; setTextColor(gold)
-            setTypeface(null, android.graphics.Typeface.BOLD); letterSpacing = 0.12f
-            setPadding(2, 0, 0, 10)
-        })
-        fun actionButton(label: String, detail: String, action: () -> Unit): TextView {
+        fun control(title: String, subtitle: String, action: () -> Unit): TextView {
             return TextView(this).apply {
-                text = "$label\n$detail"; textSize = 14f; setTextColor(white)
-                gravity = Gravity.CENTER_VERTICAL; setPadding(15, 15, 12, 15)
-                background = cardBackground(panel)
+                text = "$title\n$subtitle"
+                textSize = 14f
+                setTextColor(white)
+                includeFontPadding = false
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(12), dp(10), dp(12))
+                background = panel(card, 0xFF30383D.toInt(), 13)
                 setOnClickListener { action() }
             }
         }
-        fun addPair(a: TextView, b: TextView) {
+        fun pair(a: View, b: View) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            row.addView(a, LinearLayout.LayoutParams(0, 76, 1f).apply { rightMargin = 6 })
-            row.addView(b, LinearLayout.LayoutParams(0, 66, 1f).apply { leftMargin = 6 })
-            content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10 })
+            row.addView(a, LinearLayout.LayoutParams(0, dp(68), 1f).apply { rightMargin = dp(5) })
+            row.addView(b, LinearLayout.LayoutParams(0, dp(68), 1f).apply { leftMargin = dp(5) })
+            content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
-        addPair(
-            actionButton("⌁  Bluetooth", "ตรวจสอบอุปกรณ์") { refreshBluetooth() },
-            actionButton("⚙  ตั้งค่า", "Bluetooth settings") { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
-        )
-        addPair(
-            actionButton("◎  GPS Tracking", "เริ่มติดตามความเร็ว") { startGps() },
-            actionButton("➤  Navigation", "เปิด Google Maps") { openNavigation() }
-        )
-        content.addView(TextView(this).apply {
-            text = "AUDIO & VOICE"; textSize = 12f; setTextColor(gold)
-            setTypeface(null, android.graphics.Typeface.BOLD); letterSpacing = 0.12f
-            setPadding(2, 8, 0, 10)
+
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(bg)
+        }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(28))
+        }
+
+        // Turquoise product header inspired by the supplied Smart Helmet reference.
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(16), dp(18), dp(18))
+            background = panel(cyan, cyan, 22)
+        }
+        val brandRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        brandRow.addView(label("H6", 21f, 0xFF052A30.toInt(), true))
+        brandRow.addView(label("  |  GEARELEC SMART HELMET", 11f, 0xFF06434A.toInt(), true))
+        val brandSpacer = View(this)
+        brandRow.addView(brandSpacer, LinearLayout.LayoutParams(0, 1, 1f))
+        brandRow.addView(label("◉", 20f, 0xFF06434A.toInt()))
+        hero.addView(brandRow)
+
+        hero.addView(label("SMART HELMET", 12f, 0xFF06434A.toInt(), true).apply {
+            letterSpacing = 0.14f
+            setPadding(0, dp(20), 0, dp(2))
         })
-        addPair(
-            actionButton("Ⅱ  Play / Pause", "ควบคุมเพลง") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) },
-            actionButton("»  Next Track", "เพลงถัดไป") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT) }
+        hero.addView(label("H6  •  RIDE CONNECTED", 23f, 0xFF032F35.toInt(), true))
+        hero.addView(label("ระบบควบคุมหมวกกันน็อกอัจฉริยะ", 12f, 0xFF07535A.toInt()).apply {
+            setPadding(0, dp(4), 0, dp(12))
+        })
+
+        val helmetPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = panel(0xFF07B4C3.toInt(), 0xFF51E0E7.toInt(), 16)
+        }
+        helmetPanel.addView(label("🪖", 54f, white))
+        val helmetInfo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+        }
+        helmetInfo.addView(label("GEARELEC", 12f, 0xFF06434A.toInt(), true))
+        helmetInfo.addView(label("H6 Bluetooth Headset", 17f, 0xFF032F35.toInt(), true).apply {
+            setPadding(0, dp(4), 0, dp(3))
+        })
+        status = label("กำลังตรวจสอบ Bluetooth…", 11f, 0xFF06434A.toInt())
+        helmetInfo.addView(status)
+        helmetPanel.addView(helmetInfo, LinearLayout.LayoutParams(0, -2, 1f))
+        hero.addView(helmetPanel)
+        content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+
+        // Connection / quick actions.
+        val connectRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val connect = TextView(this).apply {
+            text = "Bluetooth settings"
+            textSize = 12f
+            setTextColor(white)
+            gravity = Gravity.CENTER
+            setPadding(dp(15), dp(11), dp(15), dp(11))
+            background = panel(0xFF292D30.toInt(), 0xFF4B555A.toInt(), 30)
+            setOnClickListener { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+        }
+        connectRow.addView(connect)
+        connectRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        val sos = TextView(this).apply {
+            text = "SOS"
+            textSize = 13f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(white)
+            gravity = Gravity.CENTER
+            setPadding(dp(15), dp(10), dp(15), dp(10))
+            background = panel(red, red, 30)
+            setOnClickListener {
+                android.app.AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Emergency SOS")
+                    .setMessage("ยังไม่ได้ตั้งค่าผู้ติดต่อฉุกเฉิน ฟังก์ชันนี้ยังไม่ส่งการแจ้งเตือน")
+                    .setPositiveButton("ตกลง", null).show()
+            }
+        }
+        connectRow.addView(sos)
+        content.addView(connectRow)
+
+        content.addView(section("RIDE DASHBOARD"))
+        val speedPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(18), dp(14), dp(16))
+            background = panel(0xFF202629.toInt(), 0xFF35464A.toInt(), 18)
+        }
+        speedPanel.addView(label("LIVE GPS SPEED", 11f, cyanLight, true).apply {
+            letterSpacing = 0.16f
+        })
+        speed = label("0.0", 58f, white, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, 0)
+        }
+        speedPanel.addView(speed)
+        speedPanel.addView(label("km/h", 13f, cyanLight, true))
+        content.addView(speedPanel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+
+        val stats = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        stats.addView(stat("AVG SPEED", "--", "km/h"),
+            LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(5) })
+        stats.addView(stat("MAX SPEED", "--", "km/h"),
+            LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(5) })
+        content.addView(stats)
+        val distanceRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = panel(card, 0xFF30383D.toInt(), 13)
+        }
+        distanceRow.addView(label("◉  DISTANCE", 12f, muted, true))
+        distanceRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        distanceRow.addView(label("0.0 km", 16f, cyanLight, true))
+        content.addView(distanceRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(9) })
+
+        content.addView(section("TRIP ACTIVITY"))
+        val chart = object : View(this) {
+            private val line = android.graphics.Paint(3).apply {
+                color = cyan
+                strokeWidth = dp(3).toFloat()
+                style = android.graphics.Paint.Style.STROKE
+                strokeCap = android.graphics.Paint.Cap.ROUND
+                strokeJoin = android.graphics.Paint.Join.ROUND
+            }
+            private val fill = android.graphics.Paint(3).apply {
+                color = 0x5538DCE5
+                style = android.graphics.Paint.Style.FILL
+            }
+            private val grid = android.graphics.Paint(3).apply {
+                color = 0xFF41494D.toInt()
+                strokeWidth = dp(1).toFloat()
+            }
+            override fun onDraw(canvas: android.graphics.Canvas) {
+                super.onDraw(canvas)
+                val left = dp(18).toFloat()
+                val right = width - dp(18).toFloat()
+                val top = dp(18).toFloat()
+                val bottom = height - dp(18).toFloat()
+                for (i in 0..3) {
+                    val y = top + (bottom - top) * i / 3f
+                    canvas.drawLine(left, y, right, y, grid)
+                }
+                val points = listOf(0.72f, 0.36f, 0.58f, 0.54f, 0.27f, 0.39f, 0.20f)
+                val path = android.graphics.Path()
+                val area = android.graphics.Path()
+                points.forEachIndexed { index, value ->
+                    val x = left + (right - left) * index / (points.size - 1)
+                    val y = top + (bottom - top) * value
+                    if (index == 0) {
+                        path.moveTo(x, y); area.moveTo(x, bottom); area.lineTo(x, y)
+                    } else {
+                        path.lineTo(x, y); area.lineTo(x, y)
+                    }
+                }
+                area.lineTo(right, bottom); area.close()
+                canvas.drawPath(area, fill)
+                canvas.drawPath(path, line)
+                points.forEachIndexed { index, value ->
+                    val x = left + (right - left) * index / (points.size - 1)
+                    val y = top + (bottom - top) * value
+                    canvas.drawCircle(x, y, dp(3).toFloat(), android.graphics.Paint(3).apply { color = white })
+                }
+            }
+        }
+        content.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = panel(card, 0xFF30383D.toInt(), 14)
+            addView(label("SPEED OVERVIEW", 11f, muted, true))
+            addView(chart, LinearLayout.LayoutParams(-1, dp(130)))
+        })
+
+        content.addView(section("HELMET CONTROL"))
+        pair(
+            control("◎  GPS Tracking", "เริ่มติดตามความเร็ว") { startGps() },
+            control("➤  Navigation", "เปิด Google Maps") { openNavigation() }
         )
-        addPair(
-            actionButton("«  Previous", "เพลงก่อนหน้า") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) },
-            actionButton("◉  Voice AI", "สั่งงานภาษาไทย") { startVoiceInput() }
+        pair(
+            control("Ⅱ  Play / Pause", "ควบคุมเพลง") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) },
+            control("»  Next Track", "เพลงถัดไป") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT) }
+        )
+        pair(
+            control("«  Previous", "เพลงก่อนหน้า") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) },
+            control("◉  Voice AI", "สั่งงานภาษาไทย") { startVoiceInput() }
         )
         val voice = TextView(this).apply {
-            text = "ทดสอบเสียงพูดภาษาไทย"; textSize = 13f; setTextColor(gold)
-            gravity = Gravity.CENTER; setPadding(12, 14, 12, 14)
-            background = cardBackground(navy, gold)
+            text = "ทดสอบเสียงพูดภาษาไทย"
+            textSize = 13f
+            setTextColor(cyanLight)
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(14), dp(12), dp(14))
+            background = panel(0xFF202629.toInt(), 0xFF28747A.toInt(), 14)
             setOnClickListener { speak("ระบบ H6 Smart Control พร้อมใช้งาน") }
         }
-        content.addView(voice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 2; bottomMargin = 14 })
-        content.addView(TextView(this).apply {
-            text = "H6 SMART HELMET  /  RIDE SAFE\nหมายเหตุ: การอ่านแบตเตอรี่ การปรับ DSP และอินเตอร์คอม ต้องอาศัยการรองรับจากตัวอุปกรณ์"
-            textSize = 10f; setTextColor(muted); gravity = Gravity.CENTER
-            setPadding(8, 8, 8, 12)
+        content.addView(voice, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(5); bottomMargin = dp(16)
         })
-        scroll.addView(content); page.addView(scroll); setContentView(page)
+        content.addView(label("H6 SMART HELMET  •  RIDE SAFE", 10f, muted, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, dp(8))
+        })
+        content.addView(label("หมายเหตุ: แบตเตอรี่, DSP และอินเตอร์คอมขึ้นอยู่กับการรองรับของอุปกรณ์", 10f, muted).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(8), 0, dp(8), dp(10))
+        })
+
+        scroll.addView(content)
+        page.addView(scroll, LinearLayout.LayoutParams(-1, -1))
+        setContentView(page)
     }
 
     private fun makeText(value: String, size: Float) = TextView(this).apply {
