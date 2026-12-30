@@ -45,46 +45,131 @@ class MainActivity : Activity(), LocationListener, TextToSpeech.OnInitListener {
     }
 
     private fun buildUi() {
+        val navy = 0xFF080D18.toInt()
+        val panel = 0xFF131D2D.toInt()
+        val gold = 0xFFD6B36A.toInt()
+        val white = 0xFFF4F1E8.toInt()
+        val muted = 0xFF91A0B5.toInt()
+
+        fun cardBackground(color: Int, stroke: Int = 0xFF26364C.toInt()) =
+            android.graphics.drawable.GradientDrawable().apply {
+                setColor(color); cornerRadius = 22f; setStroke(1, stroke)
+            }
+
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 28, 24, 24)
-            setBackgroundColor(0xFF101B32.toInt())
+            setPadding(20, 26, 20, 24)
+            setBackgroundColor(navy)
         }
-        val scroll = ScrollView(this)
+        val scroll = ScrollView(this).apply { isFillViewport = true }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val title = TextView(this).apply {
-            text = "H6 SMART CONTROL"
-            textSize = 25f
-            setTextColor(0xFFC9A96E.toInt())
-            gravity = Gravity.CENTER
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            setPadding(0, 4, 0, 20)
         }
-        val subtitle = TextView(this).apply {
-            text = "GEARELEC H6 • SMART HELMET"
-            textSize = 13f
-            setTextColor(0xFFF6F3ED.toInt())
-            gravity = Gravity.CENTER
-            setPadding(0, 6, 0, 22)
+        header.addView(TextView(this).apply {
+            text = "H6"; textSize = 15f; setTextColor(gold); gravity = Gravity.CENTER
+            letterSpacing = 0.35f
+        })
+        header.addView(TextView(this).apply {
+            text = "SMART CONTROL"; textSize = 29f; setTextColor(white)
+            gravity = Gravity.CENTER; setTypeface(null, android.graphics.Typeface.BOLD)
+            letterSpacing = 0.08f
+        })
+        header.addView(TextView(this).apply {
+            text = "GEARELEC  •  SMART HELMET SYSTEM"; textSize = 10f
+            setTextColor(muted); gravity = Gravity.CENTER; letterSpacing = 0.16f
+            setPadding(0, 5, 0, 0)
+        })
+        content.addView(header)
+
+        val statusCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(18, 15, 18, 15)
+            background = cardBackground(panel)
         }
-        status = makeText("Bluetooth: กำลังตรวจสอบ…", 17f)
-        speed = makeText("ความเร็ว GPS: -- km/h", 22f)
-        content.addView(title); content.addView(subtitle); content.addView(status); content.addView(speed)
-        addButton(content, "ตรวจสอบ Bluetooth") { refreshBluetooth() }
-        addButton(content, "ตั้งค่า Bluetooth") { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
-        addButton(content, "เริ่มติดตาม GPS") { startGps() }
-        addButton(content, "เปิดนำทาง Google Maps") { openNavigation() }
-        addButton(content, "เล่น / หยุดเพลง") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }
-        addButton(content, "เพลงถัดไป") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT) }
-        addButton(content, "เพลงก่อนหน้า") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
-        addButton(content, "สั่งงานด้วยเสียง") { startVoiceInput() }
-        addButton(content, "ทดสอบเสียงพูด") { speak("ระบบ H6 Smart Control พร้อมใช้งาน") }
-        val note = makeText(
-            "หมายเหตุ: แอปนี้ควบคุมเสียงผ่าน Android และแสดงข้อมูล GPS เบื้องต้น " +
-            "ไม่ได้แก้เฟิร์มแวร์หรือ DSP ของ GEARELEC H6 และยังไม่สามารถอ่านแบตเตอรี่/ควบคุมอินเตอร์คอม " +
-            "หากอุปกรณ์ไม่เปิดเผยข้อมูลดังกล่าวผ่าน Bluetooth",
-            13f
+        statusCard.addView(TextView(this).apply {
+            text = "DEVICE CONNECTION"; textSize = 10f; setTextColor(gold)
+            letterSpacing = 0.12f; setTypeface(null, android.graphics.Typeface.BOLD)
+        })
+        status = TextView(this).apply {
+            text = "Bluetooth: กำลังตรวจสอบ…"; textSize = 15f
+            setTextColor(white); setPadding(0, 8, 0, 0)
+        }
+        statusCard.addView(status)
+        content.addView(statusCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
+
+        val speedCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            setPadding(18, 20, 18, 20)
+            background = cardBackground(0xFF17263A.toInt(), gold)
+        }
+        speedCard.addView(TextView(this).apply {
+            text = "LIVE GPS SPEED"; textSize = 11f; setTextColor(gold)
+            letterSpacing = 0.16f; gravity = Gravity.CENTER
+        })
+        speed = TextView(this).apply {
+            text = "--"; textSize = 58f; setTextColor(white)
+            gravity = Gravity.CENTER; setTypeface(null, android.graphics.Typeface.BOLD)
+        }
+        speedCard.addView(speed)
+        speedCard.addView(TextView(this).apply {
+            text = "KM / H"; textSize = 11f; setTextColor(muted)
+            gravity = Gravity.CENTER; letterSpacing = 0.2f
+        })
+        content.addView(speedCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 20 })
+
+        content.addView(TextView(this).apply {
+            text = "RIDE CONTROL"; textSize = 12f; setTextColor(gold)
+            setTypeface(null, android.graphics.Typeface.BOLD); letterSpacing = 0.12f
+            setPadding(2, 0, 0, 10)
+        })
+        fun actionButton(label: String, detail: String, action: () -> Unit): TextView {
+            return TextView(this).apply {
+                text = "$label\n$detail"; textSize = 14f; setTextColor(white)
+                gravity = Gravity.CENTER_VERTICAL; setPadding(15, 15, 12, 15)
+                background = cardBackground(panel)
+                setOnClickListener { action() }
+            }
+        }
+        fun addPair(a: TextView, b: TextView) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            row.addView(a, LinearLayout.LayoutParams(0, 66, 1f).apply { rightMargin = 6 })
+            row.addView(b, LinearLayout.LayoutParams(0, 66, 1f).apply { leftMargin = 6 })
+            content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10 })
+        }
+        addPair(
+            actionButton("⌁  Bluetooth", "ตรวจสอบอุปกรณ์") { refreshBluetooth() },
+            actionButton("⚙  ตั้งค่า", "Bluetooth settings") { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
         )
-        note.setPadding(0, 18, 0, 0)
-        content.addView(note)
+        addPair(
+            actionButton("◎  GPS Tracking", "เริ่มติดตามความเร็ว") { startGps() },
+            actionButton("➤  Navigation", "เปิด Google Maps") { openNavigation() }
+        )
+        content.addView(TextView(this).apply {
+            text = "AUDIO & VOICE"; textSize = 12f; setTextColor(gold)
+            setTypeface(null, android.graphics.Typeface.BOLD); letterSpacing = 0.12f
+            setPadding(2, 8, 0, 10)
+        })
+        addPair(
+            actionButton("Ⅱ  Play / Pause", "ควบคุมเพลง") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) },
+            actionButton("»  Next Track", "เพลงถัดไป") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT) }
+        )
+        addPair(
+            actionButton("«  Previous", "เพลงก่อนหน้า") { sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) },
+            actionButton("◉  Voice AI", "สั่งงานภาษาไทย") { startVoiceInput() }
+        )
+        val voice = TextView(this).apply {
+            text = "ทดสอบเสียงพูดภาษาไทย"; textSize = 13f; setTextColor(gold)
+            gravity = Gravity.CENTER; setPadding(12, 14, 12, 14)
+            background = cardBackground(navy, gold)
+            setOnClickListener { speak("ระบบ H6 Smart Control พร้อมใช้งาน") }
+        }
+        content.addView(voice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 2; bottomMargin = 14 })
+        content.addView(TextView(this).apply {
+            text = "H6 SMART HELMET  /  RIDE SAFE\nหมายเหตุ: การอ่านแบตเตอรี่ การปรับ DSP และอินเตอร์คอม ต้องอาศัยการรองรับจากตัวอุปกรณ์"
+            textSize = 10f; setTextColor(muted); gravity = Gravity.CENTER
+            setPadding(8, 8, 8, 12)
+        })
         scroll.addView(content); page.addView(scroll); setContentView(page)
     }
 
